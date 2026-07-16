@@ -1,0 +1,34 @@
+---
+title: "Welcome"
+---
+
+Welcome to the 2027 planning site for a SISMID module on modern regression
+analysis in R for infectious disease epidemiology.
+
+This site is intentionally sparse while the course is being redesigned. The
+working pivot is from a general "R coding for infectious diseases" module to a
+course that teaches regression as a public-health modeling workflow: define the
+question and estimand, choose an observation unit and likelihood, fit and
+diagnose a model, and report interpretable response-scale results with
+uncertainty.
+
+## Working audience
+
+The planned learner is a graduate student, postdoc, analyst, or applied
+infectious-disease researcher who already knows basic R and introductory
+regression, but wants a stronger bridge from biostatistics coursework to modern
+infectious-disease analyses.
+
+## Working promise
+
+Participants should leave able to build reproducible regression analyses for
+infectious-disease questions, recognize when the standard model is answering
+the wrong question, and communicate results as risks, rates, expected counts,
+survival probabilities, or marginal contrasts rather than only as raw model
+coefficients.
+
+## Current build status
+
+The public learner-facing site currently contains the shell: setup guidance,
+dataset catalog scaffolding, a course map, and one draft module placeholder.
+Internal planning notes and source context are stored outside the rendered site.

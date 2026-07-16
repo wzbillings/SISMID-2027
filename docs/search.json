@@ -1,0 +1,286 @@
+[
+  {
+    "objectID": "support/troubleshooting.html",
+    "href": "support/troubleshooting.html",
+    "title": "Troubleshooting",
+    "section": "",
+    "text": "Open SISMID-2027.Rproj before rendering lessons. Most path problems come from working in a folder other than the project root.\ngetwd()\nhere::here()",
+    "crumbs": [
+      "Learner support",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "support/troubleshooting.html#project-paths",
+    "href": "support/troubleshooting.html#project-paths",
+    "title": "Troubleshooting",
+    "section": "",
+    "text": "Open SISMID-2027.Rproj before rendering lessons. Most path problems come from working in a folder other than the project root.\ngetwd()\nhere::here()",
+    "crumbs": [
+      "Learner support",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "support/troubleshooting.html#package-installation",
+    "href": "support/troubleshooting.html#package-installation",
+    "title": "Troubleshooting",
+    "section": "Package installation",
+    "text": "Package installation\nIf a package does not load:\ninstall.packages(\"package_name\")\nRestart R after installing packages that include compiled code.",
+    "crumbs": [
+      "Learner support",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "support/troubleshooting.html#quarto-rendering",
+    "href": "support/troubleshooting.html#quarto-rendering",
+    "title": "Troubleshooting",
+    "section": "Quarto rendering",
+    "text": "Quarto rendering\nFrom the project root:\nquarto render\nIf rendering fails, read the first error message above the traceback. It usually names the missing package, missing file, or broken code chunk.",
+    "crumbs": [
+      "Learner support",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "support/troubleshooting.html#governed-data",
+    "href": "support/troubleshooting.html#governed-data",
+    "title": "Troubleshooting",
+    "section": "Governed data",
+    "text": "Governed data\nDo not move governed data into the repository to fix a path problem. Use a local environment variable or another approved local path strategy instead.",
+    "crumbs": [
+      "Learner support",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "support/dataset-catalog.html",
+    "href": "support/dataset-catalog.html",
+    "title": "Dataset Catalog",
+    "section": "",
+    "text": "The course will use a tiered data policy so that early lessons are easy to render, debug, and share.",
+    "crumbs": [
+      "Learner support",
+      "Dataset catalog"
+    ]
+  },
+  {
+    "objectID": "support/dataset-catalog.html#rule-of-thumb",
+    "href": "support/dataset-catalog.html#rule-of-thumb",
+    "title": "Dataset Catalog",
+    "section": "Rule of thumb",
+    "text": "Rule of thumb\nLearner-facing core modules should default to Tier A or Tier D data. Tier C data should appear only through approved local paths, de-identified derived views, or instructor-controlled demonstrations.",
+    "crumbs": [
+      "Learner support",
+      "Dataset catalog"
+    ]
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "Resources",
+    "section": "",
+    "text": "This page will collect learner-facing references after the course scope and package stack are finalized.",
+    "crumbs": [
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "references.html#starter-categories",
+    "href": "references.html#starter-categories",
+    "title": "Resources",
+    "section": "Starter categories",
+    "text": "Starter categories\n\nRegression workflow and reporting.\nGeneralized linear models and marginal effects.\nCorrelated outcomes, GEE, and mixed models.\nSurvival, recurrent-event, competing-risk, and multistate models.\nInfectious-disease surveillance and spatial regression.\nReproducible analysis in R and Quarto.",
+    "crumbs": [
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Welcome",
+    "section": "",
+    "text": "Welcome to the 2027 planning site for a SISMID module on modern regression analysis in R for infectious disease epidemiology.\nThis site is intentionally sparse while the course is being redesigned. The working pivot is from a general “R coding for infectious diseases” module to a course that teaches regression as a public-health modeling workflow: define the question and estimand, choose an observation unit and likelihood, fit and diagnose a model, and report interpretable response-scale results with uncertainty.",
+    "crumbs": [
+      "Welcome"
+    ]
+  },
+  {
+    "objectID": "index.html#working-audience",
+    "href": "index.html#working-audience",
+    "title": "Welcome",
+    "section": "Working audience",
+    "text": "Working audience\nThe planned learner is a graduate student, postdoc, analyst, or applied infectious-disease researcher who already knows basic R and introductory regression, but wants a stronger bridge from biostatistics coursework to modern infectious-disease analyses.",
+    "crumbs": [
+      "Welcome"
+    ]
+  },
+  {
+    "objectID": "index.html#working-promise",
+    "href": "index.html#working-promise",
+    "title": "Welcome",
+    "section": "Working promise",
+    "text": "Working promise\nParticipants should leave able to build reproducible regression analyses for infectious-disease questions, recognize when the standard model is answering the wrong question, and communicate results as risks, rates, expected counts, survival probabilities, or marginal contrasts rather than only as raw model coefficients.",
+    "crumbs": [
+      "Welcome"
+    ]
+  },
+  {
+    "objectID": "index.html#current-build-status",
+    "href": "index.html#current-build-status",
+    "title": "Welcome",
+    "section": "Current build status",
+    "text": "Current build status\nThe public learner-facing site currently contains the shell: setup guidance, dataset catalog scaffolding, a course map, and one draft module placeholder. Internal planning notes and source context are stored outside the rendered site.",
+    "crumbs": [
+      "Welcome"
+    ]
+  },
+  {
+    "objectID": "course-map.html",
+    "href": "course-map.html",
+    "title": "Course Map",
+    "section": "",
+    "text": "This page is a public-facing sketch of the course structure. The exact title, schedule, datasets, and module order are still under development.",
+    "crumbs": [
+      "Course Map"
+    ]
+  },
+  {
+    "objectID": "course-map.html#course-spine",
+    "href": "course-map.html#course-spine",
+    "title": "Course Map",
+    "section": "Course spine",
+    "text": "Course spine\nEach module should teach a reusable regression workflow:\n\nState the public-health question, outcome, exposure, covariates, observation unit, target population, and estimand.\nDraw the data structure before fitting a model.\nChoose a likelihood, link, and dependence structure.\nFit a simple baseline model before adding complexity.\nDiagnose the model with consequences in mind.\nReport response-scale quantities with uncertainty and limitations.",
+    "crumbs": [
+      "Course Map"
+    ]
+  },
+  {
+    "objectID": "course-map.html#draft-module-families",
+    "href": "course-map.html#draft-module-families",
+    "title": "Course Map",
+    "section": "Draft module families",
+    "text": "Draft module families\n\n\n\n\n\n\n\n\nArea\nCandidate examples\nMain skill\n\n\n\n\nReproducible regression workflow\nsurveillance counts, trial examples\nestimands, provenance, analysis plans\n\n\nLinear and mixed models\nlongitudinal CD4 or biomarker trajectories\nadjustment, correlation, trajectories\n\n\nLogistic and clustered binary outcomes\ntrial and outbreak datasets\nrisks, odds, GEE, GLMM\n\n\nCounts and rates\nsurveillance and recurrent infection data\noffsets, overdispersion, prediction\n\n\nPositive continuous outcomes\ndelay and duration data\nlognormal, Gamma, AFT thinking\n\n\nOrdinal and multinomial outcomes\nrecovery states, grouped TB outcomes\ncategory structure and contrasts\n\n\nSurvival and recurrent events\nHIV trial and recurrent infection data\nrisk sets, censoring, competing events\n\n\nSmooth, spatial, and surveillance models\nseasonality and geography\nnonlinearity, dependence, validation\n\n\nAdvanced practicum\ngoverned COVID-19 critical-care views\nlongitudinal, multistate, dynamic prediction",
+    "crumbs": [
+      "Course Map"
+    ]
+  },
+  {
+    "objectID": "course-map.html#design-rule",
+    "href": "course-map.html#design-rule",
+    "title": "Course Map",
+    "section": "Design rule",
+    "text": "Design rule\nThe first version should prioritize a coherent core over a large topic catalog. Specialized models belong in the course only when they serve a memorable infectious-disease question and leave behind a reusable analysis pattern.",
+    "crumbs": [
+      "Course Map"
+    ]
+  },
+  {
+    "objectID": "modules/m00-reproducibility/index.html",
+    "href": "modules/m00-reproducibility/index.html",
+    "title": "M00: Reproducible Regression Workflow",
+    "section": "",
+    "text": "This placeholder module will introduce the course workflow before any advanced modeling machinery appears.",
+    "crumbs": [
+      "Draft modules",
+      "M00: Reproducible regression"
+    ]
+  },
+  {
+    "objectID": "modules/m00-reproducibility/index.html#learning-goal",
+    "href": "modules/m00-reproducibility/index.html#learning-goal",
+    "title": "M00: Reproducible Regression Workflow",
+    "section": "Learning goal",
+    "text": "Learning goal\nLearners should be able to turn an infectious-disease question into a short analysis plan before fitting a model.",
+    "crumbs": [
+      "Draft modules",
+      "M00: Reproducible regression"
+    ]
+  },
+  {
+    "objectID": "modules/m00-reproducibility/index.html#draft-artifact",
+    "href": "modules/m00-reproducibility/index.html#draft-artifact",
+    "title": "M00: Reproducible Regression Workflow",
+    "section": "Draft artifact",
+    "text": "Draft artifact\nThe first class artifact should be a one-page analysis plan covering:\n\npublic-health question;\ntarget population;\nobservation unit;\noutcome;\nexposure or predictor of interest;\nadjustment covariates;\nestimand;\ncandidate model family;\nmain diagnostic checks;\nresponse-scale result to report.",
+    "crumbs": [
+      "Draft modules",
+      "M00: Reproducible regression"
+    ]
+  },
+  {
+    "objectID": "schedule.html",
+    "href": "schedule.html",
+    "title": "Schedule",
+    "section": "",
+    "text": "The 2027 schedule is not finalized.",
+    "crumbs": [
+      "Schedule"
+    ]
+  },
+  {
+    "objectID": "schedule.html#planning-assumptions",
+    "href": "schedule.html#planning-assumptions",
+    "title": "Schedule",
+    "section": "Planning assumptions",
+    "text": "Planning assumptions\n\nFormat: short intensive SISMID module.\nInstruction style: hands-on R and Quarto throughout.\nCore structure: public or package-ready datasets first; governed advanced examples only after the modeling workflow is established.\nDaily rhythm: short conceptual framing, live model build, diagnostic discussion, and structured lab time.",
+    "crumbs": [
+      "Schedule"
+    ]
+  },
+  {
+    "objectID": "schedule.html#placeholder-sequence",
+    "href": "schedule.html#placeholder-sequence",
+    "title": "Schedule",
+    "section": "Placeholder sequence",
+    "text": "Placeholder sequence\n\n\n\n\n\n\n\n\nBlock\nFocus\nOutput\n\n\n\n\nOpening\nReproducible regression workflow\none-page analysis plan\n\n\nCore 1\nLinear, logistic, count, and correlated outcomes\nresponse-scale contrasts\n\n\nCore 2\nSplines, survival, recurrent events, and competing events\ndiagnostics and sensitivity analyses\n\n\nAdvanced\nPracticum and capstone\nshort reproducible report",
+    "crumbs": [
+      "Schedule"
+    ]
+  },
+  {
+    "objectID": "support/setup-check.html",
+    "href": "support/setup-check.html",
+    "title": "Setup Check",
+    "section": "",
+    "text": "Use this page before class to confirm that your laptop can render Quarto documents and load the core R packages.",
+    "crumbs": [
+      "Learner support",
+      "Setup check"
+    ]
+  },
+  {
+    "objectID": "support/setup-check.html#tools",
+    "href": "support/setup-check.html#tools",
+    "title": "Setup Check",
+    "section": "Tools",
+    "text": "Tools\n\n\n\n\n\n\n\n\nTool\nMinimum target\nHow to check\n\n\n\n\nR\n4.4.1 or newer\nRun R.version.string\n\n\nRStudio or Positron\nRecent desktop version\nOpen a .qmd file and find Render\n\n\nQuarto\n1.6.0 or newer\nRun quarto --version\n\n\nCourse files\nCurrent repository checkout\nOpen SISMID-2027.Rproj",
+    "crumbs": [
+      "Learner support",
+      "Setup check"
+    ]
+  },
+  {
+    "objectID": "support/setup-check.html#core-packages",
+    "href": "support/setup-check.html#core-packages",
+    "title": "Setup Check",
+    "section": "Core packages",
+    "text": "Core packages\nThe initial package stack will change as the module sequence firms up. This is the current planning baseline:\ncourse_packages &lt;- c(\n  \"tidyverse\",\n  \"here\",\n  \"janitor\",\n  \"readxl\",\n  \"broom\",\n  \"marginaleffects\",\n  \"gtsummary\",\n  \"MASS\",\n  \"survival\"\n)\n\nmissing_packages &lt;- course_packages[\n  !vapply(course_packages, requireNamespace, logical(1), quietly = TRUE)\n]\n\nmissing_packages\nIf the result is character(0), all checked packages are installed. If package names print, install them with install.packages().",
+    "crumbs": [
+      "Learner support",
+      "Setup check"
+    ]
+  },
+  {
+    "objectID": "support/setup-check.html#optional-governed-data-check",
+    "href": "support/setup-check.html#optional-governed-data-check",
+    "title": "Setup Check",
+    "section": "Optional governed data check",
+    "text": "Optional governed data check\nSome advanced examples may use governed local data. Do not place those files in the public course repository. If you have approved access, set a local environment variable named SISMID_GOVERNED_DATA to the approved file path and check that R can see it:\ngoverned_path &lt;- Sys.getenv(\"SISMID_GOVERNED_DATA\", unset = NA_character_)\n\nif (is.na(governed_path)) {\n  message(\"SISMID_GOVERNED_DATA is not set.\")\n} else {\n  file.exists(governed_path)\n}\nThis check intentionally avoids reading or printing participant-level data.",
+    "crumbs": [
+      "Learner support",
+      "Setup check"
+    ]
+  }
+]

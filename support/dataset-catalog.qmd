@@ -1,0 +1,19 @@
+---
+title: "Dataset Catalog"
+---
+
+The course will use a tiered data policy so that early lessons are easy to
+render, debug, and share.
+
+| Tier | Definition | Course role |
+|---|---|---|
+| A | Public and package-ready | Core lectures, labs, tests |
+| B | Public with registration or request terms | Optional lab or instructor demo after terms review |
+| C | Internal or governed | Advanced examples and controlled assignments only |
+| D | Simulated | Failure-mode, power, privacy-preserving, or design exercises |
+
+## Rule of thumb
+
+Learner-facing core modules should default to Tier A or Tier D data. Tier C
+data should appear only through approved local paths, de-identified derived
+views, or instructor-controlled demonstrations.

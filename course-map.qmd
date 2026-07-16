@@ -1,0 +1,38 @@
+---
+title: "Course Map"
+---
+
+This page is a public-facing sketch of the course structure. The exact title,
+schedule, datasets, and module order are still under development.
+
+## Course spine
+
+Each module should teach a reusable regression workflow:
+
+1. State the public-health question, outcome, exposure, covariates, observation
+   unit, target population, and estimand.
+2. Draw the data structure before fitting a model.
+3. Choose a likelihood, link, and dependence structure.
+4. Fit a simple baseline model before adding complexity.
+5. Diagnose the model with consequences in mind.
+6. Report response-scale quantities with uncertainty and limitations.
+
+## Draft module families
+
+| Area | Candidate examples | Main skill |
+|---|---|---|
+| Reproducible regression workflow | surveillance counts, trial examples | estimands, provenance, analysis plans |
+| Linear and mixed models | longitudinal CD4 or biomarker trajectories | adjustment, correlation, trajectories |
+| Logistic and clustered binary outcomes | trial and outbreak datasets | risks, odds, GEE, GLMM |
+| Counts and rates | surveillance and recurrent infection data | offsets, overdispersion, prediction |
+| Positive continuous outcomes | delay and duration data | lognormal, Gamma, AFT thinking |
+| Ordinal and multinomial outcomes | recovery states, grouped TB outcomes | category structure and contrasts |
+| Survival and recurrent events | HIV trial and recurrent infection data | risk sets, censoring, competing events |
+| Smooth, spatial, and surveillance models | seasonality and geography | nonlinearity, dependence, validation |
+| Advanced practicum | governed COVID-19 critical-care views | longitudinal, multistate, dynamic prediction |
+
+## Design rule
+
+The first version should prioritize a coherent core over a large topic catalog.
+Specialized models belong in the course only when they serve a memorable
+infectious-disease question and leave behind a reusable analysis pattern.

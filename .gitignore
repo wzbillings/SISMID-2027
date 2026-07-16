@@ -1,0 +1,37 @@
+# R history and workspace files
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
+
+# User-specific files
+.Rprofile.user
+.Rproj.user/
+.Renviron
+.httr-oauth
+rsconnect/
+
+# R build/check output
+*-Ex.R
+/*.tar.gz
+/*.Rcheck/
+
+# knitr, quarto, and markdown intermediates
+*_cache/
+/cache/
+*.utf8.md
+*.knit.md
+/.quarto/
+/.luarc.json
+_site/
+
+# Local-only data and notes
+.local/
+data-private/*
+!data-private/README.md
+!data-private/.gitkeep
+
+# Temporary files
+.DS_Store
+*$*

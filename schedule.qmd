@@ -1,0 +1,23 @@
+---
+title: "Schedule"
+---
+
+The 2027 schedule is not finalized.
+
+## Planning assumptions
+
+- Format: short intensive SISMID module.
+- Instruction style: hands-on R and Quarto throughout.
+- Core structure: public or package-ready datasets first; governed advanced
+  examples only after the modeling workflow is established.
+- Daily rhythm: short conceptual framing, live model build, diagnostic
+  discussion, and structured lab time.
+
+## Placeholder sequence
+
+| Block | Focus | Output |
+|---|---|---|
+| Opening | Reproducible regression workflow | one-page analysis plan |
+| Core 1 | Linear, logistic, count, and correlated outcomes | response-scale contrasts |
+| Core 2 | Splines, survival, recurrent events, and competing events | diagnostics and sensitivity analyses |
+| Advanced | Practicum and capstone | short reproducible report |

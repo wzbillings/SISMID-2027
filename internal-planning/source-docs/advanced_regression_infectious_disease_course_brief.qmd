@@ -1,0 +1,493 @@
+---
+title: "Advanced and Modern Regression for Infectious Disease Modeling"
+subtitle: "Internal course-development brief, dataset registry, and agent implementation specification"
+date: 2026-07-15
+date-format: long
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    df-print: paged
+execute:
+  freeze: auto
+  warning: false
+  message: false
+course_spec_version: "0.1.0"
+status: "planning / first-draft production"
+audience:
+  - course director
+  - statistical subject-matter experts
+  - course-site developers
+  - drafting agents
+---
+
+# Executive decision
+
+Build the core course around small, public, reproducible infectious-disease datasets, then use the Emory QCRC COVID-19 workbook only for advanced demonstrations and controlled student assignments. This keeps early lessons reproducible and easy to debug while preserving the QCRC data for topics that genuinely require linked, irregular, high-volume longitudinal records.
+
+The course should teach regression as a workflow rather than a catalog of functions:
+
+1. define the estimand and observation unit;
+2. draw the data-generating structure;
+3. choose a likelihood, link, and correlation structure;
+4. fit and diagnose competing models;
+5. report interpretable contrasts with uncertainty;
+6. distinguish causal, predictive, and descriptive claims.
+
+The proposed default language is R with Quarto. Python translations may be added after the R lessons pass their acceptance tests.
+
+# Scope and non-goals
+
+## Intended learners
+
+Graduate students and public-health analysts who have completed an introductory regression or biostatistics course. Learners should already understand confidence intervals, confounding, interaction, and the distinction between a sample and a target population.
+
+## Learning outcomes
+
+By the end of the course, learners should be able to:
+
+- translate an infectious-disease question into an outcome, estimand, and regression specification;
+- fit and interpret linear, generalized linear, ordinal, multinomial, survival, mixed, and smooth models;
+- handle clustering, repeated measures, offsets, overdispersion, nonlinearity, censoring, and competing events;
+- choose between population-averaged and subject-specific effects;
+- identify when a standard regression analysis is invalid because of selection, time-varying confounding, measurement limits, or informative observation;
+- communicate absolute risks, rates, expected counts, survival probabilities, and marginal contrasts rather than relying only on coefficients;
+- produce a reproducible analysis with provenance, diagnostics, sensitivity analyses, and a limitations section.
+
+## Non-goals
+
+- This is not primarily a mechanistic transmission-modeling course. SIR models and agent-based models may appear as context, but regression remains the organizing framework.
+- The QCRC workbook is not a randomized trial dataset. A variable named `Remdesivir_or_placebo` does not by itself establish random assignment, treatment exchangeability, or a causal estimand.
+- Simulation should support design checks and reveal failure modes; it should not substitute for a real dataset when an appropriate public dataset exists.
+
+# Data-tier policy
+
+| Tier | Definition | Course use | Examples |
+|---|---|---|---|
+| A: public and package-ready | Downloadable without an application; stable documentation | Core lectures, labs, automated tests | `survival::cgd`, `MASS::bacteria`, ACTG 175, `surveillance`, `outbreaks` |
+| B: public with registration or request | Obtainable for teaching but access is not instantaneous | Optional lab or instructor demonstration | ACTIV-3/TICO public-use datasets |
+| C: internal/restricted | Supplied under local governance; do not publish row-level records | Advanced examples and controlled assignments | Emory QCRC workbook |
+| D: simulated | Generated from a documented model and fixed seed | Failure-mode demonstrations, power, missingness, privacy-preserving exercises | course-generated extensions |
+
+Every lesson must declare its dataset tier. Tier C source data must never be committed to a public course repository, embedded in rendered HTML, or copied into logs.
+
+# Curated dataset registry
+
+The registry uses durable IDs so lesson files and agents can refer to datasets without relying on display names.
+
+| ID | Dataset and infectious-disease context | Design and structure | Outcomes and useful covariates | Best model families | Access and teaching cautions |
+|---|---|---|---|---|---|
+| `cgd_trial` | Chronic granulomatous disease interferon-gamma trial | Placebo-controlled trial; recurrent serious infections; start-stop event format | Infection event/time; treatment; age, height, weight; sex, inheritance, steroids, prophylactic antibiotics, center | logistic, Poisson/NB with exposure, Cox PH, Andersen–Gill, frailty, recurrent-event models | Tier A; 128 patients, so excellent for sparse-data and estimand discussions. [Documentation](https://rdrr.io/cran/survival/man/cgd.html) |
+| `bacteria_otitis` | *H. influenzae* presence after treatment in children with otitis media | Randomized drug/placebo and adherence encouragement; 220 observations in 50 children over weeks 0, 2, 4, 6, 11 | Binary bacterial presence; treatment; continuous time; compliance; child ID | logistic, GEE, GLMM, nonlinear/spline time, transition models | Tier A; 30 scheduled checks are absent. The randomized treatment and encouragement factors should not be collapsed carelessly. [Documentation](https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/bacteria.html) |
+| `actg175` | HIV antiretroviral trial | Randomized four-arm trial; 2,139 adults; time to failure/censoring plus baseline covariates | Event/censor indicator and time; treatment; age, weight, CD4/CD8; sex, race, prior therapy and risk factors | logistic at a prespecified horizon, multinomial treatment contrasts, Cox PH, flexible parametric survival, interactions, splines | Tier A; `cid` is a failure/censoring indicator, not a generic death flag. Preserve the four treatment arms unless a stated estimand justifies pooling. [UCI record and variable table](https://archive.ics.uci.edu/dataset/890/aids%2Bclinical%2Btrials%2Bgroup%2Bstudy%2B175) |
+| `jm_aids` | HIV longitudinal CD4 and mortality example | Randomized trial data in long format with repeated CD4 and survival | CD4 trajectory; death/time; treatment and baseline patient covariates | LMM, nonlinear time, joint longitudinal–survival model, shared-parameter models | Tier A through R package examples; use to bridge mixed and survival models. [JM paper and code](https://www.jstatsoft.org/article/view/v035i09) |
+| `actg315` | HIV viral-load and CD4 dynamics | Longitudinal study; 46 analyzed participants; irregular measurements and detection limit | Viral load, CD4, time, patient; treatment-study context | OLS as baseline, GLS/LMM, spline or varying-coefficient models, censored/two-part models | Tier A; values below detection were imputed as 50 in the distributed data, which should be taught as a limitation rather than accepted silently. [UTHealth data page](https://sph.uth.edu/dept/bads/faculty-home/hulinwu/datasets/actg315longitudinaldataviralload) |
+| `surveillance_counts` | German and European infectious-disease surveillance series | Weekly areal or national counts; some datasets include environmental and spatial information | Campylobacter, measles, salmonellosis and related counts; population offsets, season, humidity, area, lagged counts | Poisson/NB, harmonic/spline seasonality, distributed lags, random effects, endemic–epidemic `hhh4` models | Tier A; surveillance counts are reported cases, not infections. Address reporting changes and serial dependence. [Package](https://cran.r-project.org/web/packages/surveillance/index.html) and [`hhh4` specification](https://rdrr.io/cran/surveillance/man/hhh4.html) |
+| `gambia_malaria` | Childhood malaria in The Gambia | Cross-sectional observations for 2,035 children in 65 villages with coordinates | Malaria positivity; age; bed-net use/treatment; village health and environmental variables; coordinates | logistic, beta-binomial, village random effects, spatial GLMM/geostatistics, nonlinear age/environment effects | Tier A; observational and spatially clustered. Avoid causal language for net use without stronger assumptions. [Documentation](https://rdrr.io/cran/geoR/man/gambia.html) |
+| `h7n9_2013` | Human influenza A(H7N9) cases in China | Individual line list with event dates and outcomes | Onset-to-hospitalization or outcome delay; death/status; age, sex, province/time | Gamma/lognormal/AFT, logistic, competing risks, multistate models, splines | Tier A in `outbreaks`; line-list ascertainment is selective and dates may be interval- or right-censored. [Documentation](https://rdrr.io/cran/outbreaks/man/fluH7N9_china_2013.html) |
+| `ebola_kikwit` | 1995 Kikwit Ebola outbreak | Individual case line list with dates and outcomes | Incubation/delay variables, outcome, hospital/epidemiologic timing | lognormal/gamma delay models, Cox/AFT, epidemic-curve Poisson/NB, competing events | Tier A in `outbreaks`; distinguish analysis of cases from risk in the source population. [Documentation](https://www.rdocumentation.org/packages/outbreaks/versions/1.9.0/topics/ebola_kikwit_1995) |
+| `outbreaks_misc` | Hagelloch measles, SARS and other line lists | Case, contact, household, and temporal structures vary by dataset | Infection/onset dates, outcomes, household/school/contact variables | clustered logistic, survival, transmission-pair/event-history, frailty, splines | Tier A; select one question per dataset and document reconstruction decisions. [Package overview](https://cran.r-project.org/web/packages/outbreaks/readme/README.html) |
+| `oswego` | Oswego County foodborne outbreak | Retrospective cohort of 75 supper attendees | Binary illness; food exposures; age/sex and symptom/timing fields where available | logistic, exact/Firth logistic, interaction, attributable-risk standardization | Tier A; ideal for separation, sparse tables, model selection pitfalls, and outbreak investigation. [R data](https://search.r-project.org/CRAN/refmans/epitools/html/oswego.html) and [CDC case study](https://www.cdc.gov/eis/downloads/xoswego-401-303-student.pdf) |
+| `who_tb` | WHO global tuberculosis surveillance and treatment outcomes | Country-year and subgroup aggregates | Counts/rates; grouped outcomes such as cured, completed, failed, died, lost, not evaluated; country-level covariates | Poisson/NB with offsets, grouped binomial/beta-binomial, multinomial, panel mixed models, splines | Tier A; ecological and reporting-quality limitations are central, not footnotes. [WHO data portal](https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/data) |
+| `tico_covid` | ACTIV-3/TICO randomized COVID-19 therapeutic trials | Participant-level public-use trial datasets subject to request terms | Ordinal recovery/status endpoints, treatment, baseline continuous and discrete covariates, time-to-event outcomes | proportional odds, partial proportional odds, multinomial, Cox, competing risks, longitudinal ordinal models | Tier B; acquire before committing a graded lab and archive the exact data dictionary/version. [Public-use portal](https://public-data.ccbr.umn.edu/) |
+| `respdis_ordinal` | Randomized treatment of respiratory disorder | 111 patients, two arms, ordinal status at four visits | Poor/good/excellent response; treatment; visit | ordinal logistic, ordinal GEE, random-effects ordinal model | Tier A and very useful methodologically, but the documentation does not establish a specific infectious etiology. Label it “infectious-disease-adjacent.” [Documentation](https://search.r-project.org/CRAN/refmans/geepack/html/respdis.html) |
+| `respiratory_binary` | Randomized respiratory illness trial example | Repeated binary outcomes across centers and visits | Binary status; treatment; age; sex; center; baseline status; visit | logistic, GEE, GLMM, treatment-by-time interaction | Tier A; confirm disease and intervention context from the cited source before presenting it as a specific infectious-disease study. [Documentation](https://rdrr.io/cran/geepack/man/respiratory.html) |
+| `eggcounts` | Anthelmintic efficacy and parasite egg counts (One Health) | Pre/post clustered count data, commonly zero-rich and overdispersed | Fecal egg counts; treatment; animal/herd and time | Poisson/NB, zero-inflated/hurdle, beta-binomial efficacy, hierarchical Bayesian models | Tier A; veterinary rather than human public health, best framed as One Health. [Package](https://cran.r-universe.dev/eggCounts) |
+| `qcrc_emory` | Emory QCRC critically ill COVID-19 cohort | Internal, linked patient-, day-, timestamp-, lab-, vital-, respiratory-, and medication-level tables | Mortality, ICU/hospital/ventilator duration, SOFA, biomarkers, vitals, oxygen/ventilation, medications, daily events, comorbidities | nearly all advanced families: mixed, smooth, survival, multistate, joint, hurdle, observation-process, landmark and dynamic prediction | Tier C; observational, high-dimensional, irregular, and potentially re-identifiable through dates/trajectories despite deidentification. Advanced examples and assignments only. |
+
+# Model-to-dataset coverage map
+
+| Model family | Primary teaching dataset | Strong alternatives | Main concept to teach |
+|---|---|---|---|
+| Simple and multiple OLS | `actg315` or fixed-time CD4 from `actg175` | `jm_aids`, selected QCRC biomarkers | estimand, transformations, heteroskedasticity, partial effects |
+| GLS and continuous-outcome mixed models | `jm_aids` | `actg315`, QCRC labs/vitals | within-person correlation, random slopes, covariance structures |
+| Binary logistic | `cgd_trial` patient-level endpoint | `bacteria_otitis`, `actg175`, `oswego`, `gambia_malaria` | odds vs risk, interactions, marginal standardization |
+| Grouped/binomial and beta-binomial | `who_tb` | clustered `gambia_malaria`, simulated cluster-trial extension | denominators, extra-binomial variation, shrinkage |
+| Poisson count/rate | `surveillance_counts` | CGD infections, Ebola epidemic curve, WHO TB | exposure offsets and rate ratios |
+| Negative binomial | `surveillance_counts` | `eggcounts`, CGD infection counts | overdispersion and prediction intervals |
+| Zero-inflated and hurdle | `eggcounts` | QCRC event/medication counts | structural vs sampling zeros; identifiability |
+| Gamma or lognormal | `h7n9_2013` delays | `ebola_kikwit`, positive ICU/ventilator durations | mean/median interpretation, retransformation, censoring |
+| Ordinal | `tico_covid` | `respdis_ordinal`, QCRC SOFA components/status | proportional-odds assumption and alternatives |
+| Multinomial | `who_tb` treatment outcomes | four-arm ACTG treatment description; QCRC disposition/state | nominal categories, reference dependence, compositional totals |
+| Cox proportional hazards | `actg175` | `cgd_trial`, `h7n9_2013`, QCRC | censoring, risk sets, PH diagnostics |
+| Recurrent-event survival | `cgd_trial` | repeated QCRC events | Andersen–Gill, gap time, PWP, frailty |
+| Competing risks and multistate | `h7n9_2013` | `tico_covid`, QCRC death/discharge/ventilation | cause-specific vs subdistribution targets; transition hazards |
+| Joint longitudinal–survival | `jm_aids` | QCRC biomarker trajectory plus death | endogenous time-varying markers and dynamic prediction |
+| GEE | `bacteria_otitis` | `respiratory_binary`, `respdis_ordinal` | population-averaged effects and robust variance |
+| GLMM | `bacteria_otitis` | `gambia_malaria`, QCRC daily events | conditional effects, shrinkage, integration |
+| Splines/GAM | `surveillance_counts` and `actg315` | `h7n9_2013`, QCRC labs/vitals | nonlinear age/time, seasonality, derivative/contrast plots |
+| Spatial binomial/geostatistical | `gambia_malaria` | areal `surveillance_counts` | spatial dependence, prediction surfaces, ecological support |
+| Endemic–epidemic time series | `surveillance_counts` | none needed | endemic, autoregressive, and neighbor-driven components |
+| Penalized/high-dimensional regression | QCRC-derived training view | WHO TB panel with many predictors | leakage-safe resampling, regularization, calibration |
+| Bayesian hierarchical regression | `eggcounts` or `gambia_malaria` | WHO TB and QCRC | partial pooling, prior predictive checks, posterior prediction |
+
+# Recommended course sequence
+
+## Module 0 — Reproducible public-health regression
+
+**Datasets:** a small extract from `surveillance_counts`; no QCRC.
+
+**Objectives:** establish units of observation, outcome types, estimands, data dictionaries, provenance, and reproducible project structure. Introduce missing-data codes, denominators, DAG-informed adjustment, and the difference between association, prediction, and causal effect.
+
+**Required artifact:** a one-page analysis plan written before model fitting.
+
+## Module 1 — Linear models and the geometry of adjustment
+
+**Dataset:** `actg315` or fixed-time CD4 from `actg175`.
+
+**Model ladder:** unadjusted OLS → multiple OLS → interaction → transformation → heteroskedasticity-robust inference → GLS/LMM preview.
+
+**Required diagnostics:** residual-vs-fitted, Q–Q, leverage/influence, functional-form check, uncertainty for a clinically meaningful contrast.
+
+## Module 2 — Logistic regression for trial and outbreak data
+
+**Primary dataset:** `cgd_trial`; use a patient-level binary “at least one serious infection during observed follow-up” endpoint for the first tutorial, then show why a time-to-event or recurrent-event analysis preserves more information.
+
+**Required predictors:** randomized treatment; at least one continuous baseline covariate such as age or weight; at least one discrete baseline covariate such as sex, inheritance, steroids, prophylactic antibiotics, or center group.
+
+**Model ladder:** crude treatment model → covariate-adjusted model → nonlinear continuous covariate → treatment interaction → standardized risks/risk differences → sensitivity to sparse events and follow-up definition.
+
+**Second lab:** repeated binary bacterial presence in `bacteria_otitis`, comparing ordinary logistic, cluster-robust/GEE, and random-intercept GLMM estimates.
+
+**Non-negotiable interpretation:** report predicted risks and risk differences alongside odds ratios. Randomization supports treatment-effect interpretation; covariate adjustment does not make nonrandomized exposures causal.
+
+## Module 3 — Counts, rates, and overdispersion
+
+**Datasets:** `surveillance_counts`, with a short CGD count exercise.
+
+**Model ladder:** Poisson → population offset → Pearson/deviance checks → quasi-Poisson as a variance correction → negative binomial → zero-rich alternative when scientifically defensible.
+
+**Required diagnostics:** mean–variance plot, rootogram or randomized quantile residuals, time/space residual pattern, out-of-sample predictive interval coverage.
+
+## Module 4 — Positive continuous outcomes
+
+**Datasets:** H7N9 or Ebola delay/duration variables.
+
+**Model ladder:** log-OLS with retransformation → lognormal likelihood → Gamma GLM with log link → accelerated failure-time formulation if censoring is present.
+
+**Core lesson:** distribution choice and link choice are separate decisions. Learners must state whether they are modeling an arithmetic mean, geometric mean/median, or event-time acceleration factor.
+
+## Module 5 — Ordinal and multinomial outcomes
+
+**Ordinal dataset:** `tico_covid` if access is secured; otherwise `respdis_ordinal` with an explicit infectious-adjacent label.
+
+**Multinomial dataset:** grouped WHO TB treatment outcomes.
+
+**Model ladder:** proportional odds → assumption check → partial/non-proportional odds → multinomial logit → marginal category probabilities.
+
+**Extension:** discuss continuation-ratio models when categories represent progression and Dirichlet-multinomial approaches for overdispersed grouped compositions.
+
+## Module 6 — Correlated outcomes: GEE and mixed models
+
+**Datasets:** `bacteria_otitis`, `jm_aids`, and `respiratory_binary`.
+
+**Comparisons:** independence GLM, cluster-robust variance, GEE with plausible working correlations, random-intercept GLMM, random-slope model.
+
+**Core lesson:** population-averaged and subject-specific coefficients answer different questions and need not have the same magnitude.
+
+## Module 7 — Splines and generalized additive models
+
+**Datasets:** `actg315` for trajectories and `surveillance_counts` for seasonality.
+
+**Model ladder:** categories/polynomials → restricted cubic or natural spline → penalized spline/GAM → time-by-treatment smooth or factor-smooth interaction.
+
+**Required output:** effect/trajectory plot on the response scale with simultaneous or pointwise uncertainty clearly labeled; knot/basis sensitivity; concurvity or effective-degrees-of-freedom check.
+
+## Module 8 — Survival analysis beyond a Kaplan–Meier curve
+
+**Dataset:** `actg175`.
+
+**Model ladder:** Cox PH → covariate adjustment → nonlinear terms → Schoenfeld/residual checks → time-varying effect → flexible parametric survival or AFT comparison.
+
+**Required reporting:** survival or cumulative-risk contrasts at prespecified times, not only hazard ratios.
+
+## Module 9 — Recurrent events, competing risks, and multistate models
+
+**Datasets:** `cgd_trial` for recurrent infections; H7N9/TICO for competing events.
+
+**Model ladder:** first-event Cox → Andersen–Gill → PWP/gap-time or frailty → cause-specific hazards → cumulative incidence → multistate transition model.
+
+**Core lesson:** choose the estimand before choosing Fine–Gray or cause-specific regression. Death, discharge, recovery, and ventilation are not ordinary independent censoring events.
+
+## Module 10 — Spatial and spatiotemporal regression
+
+**Datasets:** `gambia_malaria` and areal `surveillance_counts`.
+
+**Model ladder:** nonspatial logistic/count model → cluster random effects → spatial residual diagnostic → spatial random field/areal effect → prediction and calibration by geography.
+
+**Ethics:** do not make stigmatizing maps or expose sensitive small-area values. Discuss spatial confounding and the modifiable areal unit problem.
+
+## Module 11 — Surveillance and endemic–epidemic models
+
+**Dataset:** `surveillance_counts`.
+
+**Model ladder:** seasonal NB regression → lagged count → `hhh4` endemic + autoregressive components → neighbor-driven component → rolling-origin validation.
+
+**Core lesson:** infectious-disease counts are dependent over time and space; ordinary random train/test splits leak future information.
+
+## Module 12 — Measurement limits, informative observation, and joint models
+
+**Datasets:** `actg315` and `jm_aids`.
+
+**Topics:** left-censored viral load, two-part/hurdle measurement models, irregular visit processes, shared-parameter joint models, dropout, dynamic predictions, and sensitivity analyses.
+
+## Module 13 — Advanced QCRC practicum
+
+**Dataset:** `qcrc_emory`, Tier C.
+
+**Format:** small instructor-curated analysis views, a data-governance quiz, preregistered analysis questions, and controlled compute. Do not give novice agents or students unrestricted row-level workbook access by default.
+
+**Candidate assignments:** see the dedicated QCRC section below.
+
+## Module 14 — Modern regression extensions and capstone
+
+Select two or three depending on course length:
+
+- targeted maximum likelihood or g-computation for covariate-adjusted trial estimands;
+- propensity-score weighting and doubly robust estimation for observational treatments, with explicit assumptions;
+- marginal structural models for time-varying treatment/confounding;
+- penalized regression with nested, leakage-safe validation;
+- Bayesian multilevel models and prior predictive checks;
+- measurement error and misclassification;
+- multiple imputation compatible with multilevel/longitudinal structure;
+- calibration, decision curves, internal validation, and transportability;
+- quantile regression or distributional regression when mean models obscure heterogeneity.
+
+# QCRC workbook profile and use plan
+
+## Read-only structural profile
+
+The attached `QCRC_FINAL_Deidentified.xlsx` was profiled without reproducing participant-level values. It contains 10 linked sheets and 288 unique patient identifiers in the patient-level tables. Row counts below exclude the header.
+
+| Sheet | Rows | Workbook columns | Analytical role |
+|---|---:|---:|---|
+| `Main_Dataset` | 288 | 41 | demographics, mortality, ICU/hospital/ventilator duration, treatments, baseline biomarkers and respiratory measures |
+| `Oxygen_Delivery` | 42,606 | 6 | timestamped oxygen-delivery type and result |
+| `SOFA` | 288 | 8 | organ-system SOFA components and total |
+| `Long_Labs` | 15,919 | 29 | irregular longitudinal labs, including CRP, D-dimer, creatinine, blood counts and blood gases |
+| `Long_Vitals` | 143,220 | 14 | timestamped blood pressure, heart rate, respiratory rate, temperature and RASS |
+| `Static_Compliance` | 18,281 | 14 | PEEP, plateau pressure, tidal volume, ventilator mode and calculated compliance |
+| `PAO2_FIO2` | 5,252 | 5 | timestamped PaO2, FiO2 and P/F ratio |
+| `ICU_Meds` | 869,554 | 10 | medication orders/administration timestamps, item, route, rate and units |
+| `Intake_Form` | 288 | 71 | transfer, ventilation, symptoms, exposure, comorbidities, medications and imaging features |
+| `Daily_Form` | 3,612 | 36 | daily adverse events, interventions, organ function, thrombosis and unit/status information |
+
+Some sheets include structurally empty trailing columns. Several clinically numeric fields in `Main_Dataset` are stored as mixtures of numbers and strings, including BMI, ventilator/renal-replacement/pressor duration and laboratory variables. This is consistent with embedded missing-value, censoring, or text codes and must be resolved from a codebook before analysis. Spreadsheet-level “nonblank” is not equivalent to analytically observed.
+
+## Best advanced uses
+
+| Assignment ID | Question template | Analysis view | Models | Required caution |
+|---|---|---|---|---|
+| `QCRC-A1` | How does a selected biomarker change over ICU time, and does the trajectory differ by baseline severity? | `Main_Dataset` + one long lab, one row per patient-time | LMM with random intercept/slope; spline time; heteroskedastic residual alternative | Irregular and outcome-dependent measurement; transform skewed labs; no causal language |
+| `QCRC-A2` | What baseline and time-updated factors predict extubation, death, or discharge? | patient-day state table derived from main, oxygen, ventilation and daily sheets | time-varying Cox; competing-risk or multistate model; landmark analysis | define time zero and transition rules before joining; avoid immortal-time bias |
+| `QCRC-A3` | Can longitudinal physiology improve dynamic mortality prediction beyond baseline features? | baseline table + one or two longitudinal markers | joint longitudinal–survival model; landmark supermodel | separate internal validation by patient; report calibration, not only discrimination |
+| `QCRC-A4` | Is observation frequency itself prognostic? | counts/gaps of lab or vital measurements by patient-day | NB or recurrent-event model for observation process; inverse-intensity sensitivity | tests and vitals are ordered because clinicians are concerned; missingness is informative |
+| `QCRC-A5` | How do oxygen-support states evolve during ICU admission? | timestamped oxygen results mapped to a small ordered state set | ordinal mixed model; multistate model; hidden-state extension | state mapping requires clinical review; timestamp collisions and carry-forward rules matter |
+| `QCRC-A6` | How robust is a baseline mortality model to coding, missingness and nonlinear effects? | one-row-per-patient intake/main/SOFA view | logistic with splines; Firth/penalized model; multiple imputation; bootstrap validation | 288 patients limits effective degrees of freedom; avoid automated stepwise selection |
+| `QCRC-A7` | What changes when treatment is analyzed as observational rather than randomized? | instructor-curated baseline treatment/outcome view | outcome regression; propensity weighting; doubly robust estimate; negative-control/sensitivity discussion | `Remdesivir_or_placebo` naming does not prove randomization; indication and calendar time may confound |
+
+## QCRC prerequisites before course use
+
+1. Obtain or create a codebook defining units, date shifting, sentinel strings, category codes, and inclusion criteria.
+2. Confirm governance: approved audience, storage location, permitted derived files, publication rules, and whether student laptops are allowed.
+3. Define canonical patient and time keys for all sheets; test uniqueness and join cardinality.
+4. Resolve units and mixed-type fields without overwriting the raw workbook.
+5. Create an immutable raw-data checksum and a scripted, audited derivation pipeline.
+6. Review timestamp combinations and rare categories for re-identification risk before releasing any derived assignment data.
+7. Use patient-level rather than row-level resampling for every prediction exercise.
+8. Predefine computationally manageable subsets. The 869,554-row medication table is unsuitable for an unscoped first-draft lesson.
+
+## QCRC prohibited shortcuts
+
+- Do not infer randomization from a column name.
+- Do not treat blank, `NA`, `N/A`, “not done,” detection-limit strings, zero, and “none” as interchangeable.
+- Do not carry the last observation forward without a clinical and estimand-specific rationale.
+- Do not derive treatment exposure using future information.
+- Do not split repeated records from one patient across training and test sets.
+- Do not publish exact shifted dates or rare timestamped trajectories in rendered course pages.
+- Do not fit a large feature-selection model to 288 patients and report apparent performance as validated.
+
+# Agent implementation specification
+
+This section is normative. Drafting agents should follow it unless a human maintainer records an exception.
+
+## Canonical repository layout
+
+```text
+course/
+  _quarto.yml
+  index.qmd
+  course-map.qmd
+  modules/
+    m00-reproducibility/
+      index.qmd
+      lab.qmd
+      assignment.qmd
+      instructor-notes.qmd
+      lesson.yml
+    m01-linear/
+    ...
+  data-raw/
+    README.md
+    acquire/
+  data-derived/
+    README.md
+  R/
+    acquire-data.R
+    clean-data.R
+    model-helpers.R
+    plotting-helpers.R
+  tests/testthat/
+  references.bib
+  renv.lock
+  LICENSE.md
+  DATA-LICENSES.md
+```
+
+Tier C files belong outside the public repository. The public repo may contain schemas, mock data, checksums where permitted, and scripts that expect an approved local path.
+
+## Required `lesson.yml` contract
+
+```yaml
+lesson_id: m02-logistic
+title: Logistic regression for trial and outbreak data
+status: draft
+dataset_ids: [cgd_trial, bacteria_otitis]
+dataset_tier: A
+model_families: [binomial_glm, gee, glmm]
+prerequisites: [m00-reproducibility, m01-linear]
+learning_objectives:
+  - Fit an adjusted logistic model with continuous and categorical predictors.
+  - convert model estimates to standardized risks and risk differences.
+  - diagnose sparse data, functional form, influence, and dependence.
+estimands:
+  - intention-to-treat contrast in risk of at least one serious infection
+required_outputs:
+  - model table
+  - response-scale effect plot
+  - diagnostic figure
+  - plain-language interpretation
+acceptance_tests:
+  - clean-session render succeeds
+  - data acquisition is scripted and versioned
+  - no participant identifiers appear in output
+  - claims match design and estimand
+```
+
+## Definition of done for every module
+
+- The first paragraph states the public-health question, observation unit, outcome, exposure, covariates, and estimand.
+- Dataset acquisition is scripted; package name/version, URL/DOI, license or use terms, and retrieval date are recorded.
+- The raw data are never silently edited. Derived variables are created in code with assertions.
+- At least one intentionally simple baseline model precedes the advanced model.
+- The lesson explains link-scale and response-scale interpretations.
+- Diagnostics are tied to consequences and possible remedies, not shown as decoration.
+- At least one sensitivity analysis changes a defensible modeling choice.
+- Every visualization has units, accessible labels, colorblind-safe encoding, and alt text.
+- Stochastic work uses a documented seed; resampling respects patient/cluster/time structure.
+- Answers include uncertainty and limitations; p-values are not the sole result.
+- A clean-session render passes with the locked environment.
+- Tier C data and row-level output are absent from commits, build logs, caches, and HTML.
+
+## Agent work packet
+
+When assigning a lesson to an agent, provide exactly:
+
+1. `lesson.yml` with fixed dataset IDs and learning objectives;
+2. the relevant registry rows from this brief;
+3. a style/template lesson;
+4. explicit permitted packages;
+5. expected figures/tables and maximum runtime;
+6. data-tier and privacy constraints;
+7. acceptance tests and a human reviewer role.
+
+Agents must not invent variable definitions, disease context, intervention assignment, code mappings, or licensing terms. Unknowns become `TODO(owner, question)` entries rather than guesses.
+
+## Model-result reporting contract
+
+Every fitted model block should produce:
+
+- a formula and a sentence defining the modeled mean/hazard/probability;
+- sample size, event count, cluster count, and missing-data handling;
+- estimates on the native scale and at least one response-scale contrast;
+- uncertainty intervals and the method used to obtain them;
+- diagnostics appropriate to the likelihood and dependence structure;
+- a short “what this does not identify” statement;
+- reproducibility metadata (`sessionInfo()` or `sessioninfo::session_info()`).
+
+# Initial build backlog
+
+| Priority | Task | Owner role | Exit criterion |
+|---:|---|---|---|
+| P0 | Confirm course length, learner prerequisites and software policy | course director | written scope decision |
+| P0 | Verify licenses/use terms and freeze dataset versions | data steward | `DATA-LICENSES.md` complete |
+| P0 | Build and test `cgd_trial` logistic/recurrent-event derivations | statistician + developer | patient-level and start-stop views reconcile |
+| P0 | Create course-wide Quarto template and `lesson.yml` validator | site developer | clean example module renders and validates |
+| P1 | Draft Modules 0–3 using only Tier A data | lesson agents | definition-of-done checklist passes |
+| P1 | Acquire TICO public-use data or approve `respdis_ordinal` fallback | data steward | ordinal dataset decision recorded |
+| P1 | Create QCRC codebook and governance memo | QCRC data steward + clinician | every used field has definition/unit/code rules |
+| P1 | Build a non-identifying QCRC analysis sandbox | data engineer | approved access and audit tests pass |
+| P2 | Draft Modules 4–9 and compare model packages | lesson agents | SME review completed |
+| P2 | Draft spatial/surveillance modules with time-aware validation | statistician | rolling-origin tests and residual checks pass |
+| P2 | Build QCRC advanced assignments A1, A2 and A6 first | advanced module team | runtimes bounded; no raw output leakage |
+| P3 | Add Python translations | Python developer | numerical and interpretive parity tests pass |
+
+# Decisions still required
+
+- Is this a one-semester course, a two-course sequence, or a short intensive?
+- Will Bayesian regression be required or optional?
+- Should causal inference be a dedicated module or integrated into each observational example?
+- Can TICO data be redistributed to enrolled students under the desired platform?
+- What precise governance and data-use terms apply to the QCRC workbook?
+- Is there an authoritative QCRC data dictionary, and who can adjudicate clinical mappings?
+- Should the course website be public while assignments and instructor materials remain authenticated?
+- Which package stack should be considered canonical when alternatives disagree (`lme4`/`glmmTMB`, `ordinal`/`VGAM`, `JMbayes2`, `brms`, `INLA`)?
+
+# Suggested R package stack
+
+Keep the core small and add specialized packages only when a lesson needs them.
+
+| Purpose | Preferred starting packages | Optional extensions |
+|---|---|---|
+| data and reporting | `dplyr`, `tidyr`, `ggplot2`, `broom`, `marginaleffects`, `gtsummary` | `targets`, `arrow` for large approved local data |
+| linear/GLS/mixed | `stats`, `nlme`, `lme4` | `glmmTMB`, `clubSandwich` |
+| count and zero-rich | `MASS`, `glmmTMB` | `DHARMa`, `pscl` |
+| GEE | `geepack` | `multgee` for ordinal/multinomial correlation |
+| ordinal/multinomial | `ordinal`, `nnet` | `VGAM`, `brms` |
+| smooth models | `splines`, `mgcv` | `gratia` |
+| survival | `survival` | `flexsurv`, `rstpm2`, `mstate`, `cmprsk` |
+| joint models | `JMbayes2` | `joineRML`, `rstanarm` |
+| spatial | `sf`, `mgcv` | `INLA`, `spBayes`, `spaMM` |
+| surveillance | `surveillance` | `EpiNow2` for a separate nowcasting extension |
+| validation/missing data | `rsample`, `yardstick`, `rms`, `mice` | `riskRegression`, `pec` |
+
+# Provenance notes
+
+- Web sources were checked on 2026-07-15. Agents must recheck access terms and package documentation when implementing a lesson.
+- The QCRC profile was generated from the attached `QCRC_FINAL_Deidentified.xlsx` using workbook structure only. It is not a clinical validation, codebook, or data-quality audit.
+- Counts in the QCRC profile are physical workbook rows/cells. Encoded missingness and sentinel text can make a column appear complete even when analyzable values are absent.
+- Public dataset documentation is the starting point; original study articles should be added to `references.bib` before publication.
+
+# Source index
+
+- Chronic granulomatous disease trial data: <https://rdrr.io/cran/survival/man/cgd.html>
+- *H. influenzae* otitis-media trial data: <https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/bacteria.html>
+- ACTG 175 dataset: <https://archive.ics.uci.edu/dataset/890/aids%2Bclinical%2Btrials%2Bgroup%2Bstudy%2B175>
+- Joint longitudinal–survival example: <https://www.jstatsoft.org/article/view/v035i09>
+- ACTG 315 longitudinal data: <https://sph.uth.edu/dept/bads/faculty-home/hulinwu/datasets/actg315longitudinaldataviralload>
+- `surveillance` package: <https://cran.r-project.org/web/packages/surveillance/index.html>
+- Endemic–epidemic `hhh4`: <https://rdrr.io/cran/surveillance/man/hhh4.html>
+- Gambia malaria data: <https://rdrr.io/cran/geoR/man/gambia.html>
+- `outbreaks` package: <https://cran.r-project.org/web/packages/outbreaks/readme/README.html>
+- H7N9 line list: <https://rdrr.io/cran/outbreaks/man/fluH7N9_china_2013.html>
+- Ebola Kikwit line list: <https://www.rdocumentation.org/packages/outbreaks/versions/1.9.0/topics/ebola_kikwit_1995>
+- Oswego outbreak data and exercise: <https://search.r-project.org/CRAN/refmans/epitools/html/oswego.html>, <https://www.cdc.gov/eis/downloads/xoswego-401-303-student.pdf>
+- WHO tuberculosis data: <https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/data>
+- ACTIV-3/TICO public-use datasets: <https://public-data.ccbr.umn.edu/>
+- Clustered ordinal respiratory data: <https://search.r-project.org/CRAN/refmans/geepack/html/respdis.html>
+- Repeated binary respiratory data: <https://rdrr.io/cran/geepack/man/respiratory.html>
+- One Health parasite egg-count models: <https://cran.r-universe.dev/eggCounts>

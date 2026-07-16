@@ -1,0 +1,9 @@
+/*-- scss:rules --*/
+
+.callout {
+  border-radius: 6px;
+}
+
+.callout.callout-style-default > .callout-header {
+  font-weight: 650;
+}

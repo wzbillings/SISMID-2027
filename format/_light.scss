@@ -1,0 +1,18 @@
+/*-- scss:defaults --*/
+
+$body-bg: #fbfbf8 !default;
+$body-color: #1f2933 !default;
+$link-color: #255f85 !default;
+$sidebar-bg: #f0f4f5 !default;
+$code-bg: #f3f5f5 !default;
+
+/*-- scss:rules --*/
+
+body {
+  letter-spacing: 0;
+}
+
+.sidebar nav[role="doc-toc"] ul > li > a.active,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+  border-left: 2px solid #255f85;
+}

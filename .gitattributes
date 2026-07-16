@@ -1,0 +1,39 @@
+# Normalize text files while keeping binary assets untouched.
+* text=auto
+
+# Source and content files should stay LF-normalized across platforms.
+*.R text eol=lf
+*.qmd text eol=lf
+*.Rmd text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.bib text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.Rproj text eol=lf
+*.toml text eol=lf
+
+# Generated Quarto outputs and execution caches.
+docs/** linguist-generated
+_freeze/** linguist-generated
+*_files/** linguist-generated
+**/*_files/** linguist-generated
+*_cache/** linguist-generated
+**/*_cache/** linguist-generated
+**/execute-results/** linguist-generated
+**/figure-html/** linguist-generated
+*.utf8.md linguist-generated
+*.knit.md linguist-generated
+
+# Binary assets and data formats.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.Rds binary
+*.rds binary

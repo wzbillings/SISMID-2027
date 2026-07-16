@@ -1,0 +1,62 @@
+---
+title: "Setup Check"
+---
+
+Use this page before class to confirm that your laptop can render Quarto
+documents and load the core R packages.
+
+## Tools
+
+| Tool | Minimum target | How to check |
+|---|---:|---|
+| R | 4.4.1 or newer | Run `R.version.string` |
+| RStudio or Positron | Recent desktop version | Open a `.qmd` file and find Render |
+| Quarto | 1.6.0 or newer | Run `quarto --version` |
+| Course files | Current repository checkout | Open `SISMID-2027.Rproj` |
+
+## Core packages
+
+The initial package stack will change as the module sequence firms up. This is
+the current planning baseline:
+
+```r
+course_packages <- c(
+  "tidyverse",
+  "here",
+  "janitor",
+  "readxl",
+  "broom",
+  "marginaleffects",
+  "gtsummary",
+  "MASS",
+  "survival"
+)
+
+missing_packages <- course_packages[
+  !vapply(course_packages, requireNamespace, logical(1), quietly = TRUE)
+]
+
+missing_packages
+```
+
+If the result is `character(0)`, all checked packages are installed. If package
+names print, install them with `install.packages()`.
+
+## Optional governed data check
+
+Some advanced examples may use governed local data. Do not place those files in
+the public course repository. If you have approved access, set a local
+environment variable named `SISMID_GOVERNED_DATA` to the approved file path and
+check that R can see it:
+
+```r
+governed_path <- Sys.getenv("SISMID_GOVERNED_DATA", unset = NA_character_)
+
+if (is.na(governed_path)) {
+  message("SISMID_GOVERNED_DATA is not set.")
+} else {
+  file.exists(governed_path)
+}
+```
+
+This check intentionally avoids reading or printing participant-level data.

@@ -1,0 +1,20 @@
+lesson_id: m00-reproducibility
+title: Reproducible regression workflow
+status: scaffold
+dataset_ids: []
+dataset_tier: []
+model_families: []
+prerequisites: []
+learning_objectives:
+  - Translate an infectious-disease question into an outcome, observation unit, target population, and estimand.
+  - Distinguish descriptive, predictive, and causal regression claims.
+  - Write a short analysis plan before fitting a model.
+estimands:
+  - To be chosen after the first public dataset is selected.
+required_outputs:
+  - one-page analysis plan
+  - provenance checklist
+acceptance_tests:
+  - clean-session render succeeds
+  - no governed row-level data appear in output
+  - learner-facing claims match the declared estimand

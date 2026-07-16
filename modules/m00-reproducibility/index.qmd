@@ -1,0 +1,26 @@
+---
+title: "M00: Reproducible Regression Workflow"
+---
+
+This placeholder module will introduce the course workflow before any advanced
+modeling machinery appears.
+
+## Learning goal
+
+Learners should be able to turn an infectious-disease question into a short
+analysis plan before fitting a model.
+
+## Draft artifact
+
+The first class artifact should be a one-page analysis plan covering:
+
+- public-health question;
+- target population;
+- observation unit;
+- outcome;
+- exposure or predictor of interest;
+- adjustment covariates;
+- estimand;
+- candidate model family;
+- main diagnostic checks;
+- response-scale result to report.

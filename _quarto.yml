@@ -1,0 +1,77 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - "*.qmd"
+    - "support/*.qmd"
+    - "modules/**/*.qmd"
+    - "!internal-planning/"
+    - "!data-private/"
+    - "!data-raw/"
+    - "!data-derived/"
+
+website:
+  title: "SISMID 2027 Modern Regression"
+  sidebar:
+    style: docked
+    search: true
+    pinned: true
+    contents:
+      - text: "Welcome"
+        href: index.qmd
+      - text: "Course Map"
+        href: course-map.qmd
+      - text: "Schedule"
+        href: schedule.qmd
+      - text: "Resources"
+        href: references.qmd
+      - section: "Learner support"
+        contents:
+          - text: "Setup check"
+            href: support/setup-check.qmd
+          - text: "Dataset catalog"
+            href: support/dataset-catalog.qmd
+          - text: "Troubleshooting"
+            href: support/troubleshooting.qmd
+      - section: "Draft modules"
+        contents:
+          - text: "M00: Reproducible regression"
+            href: modules/m00-reproducibility/index.qmd
+  reader-mode: true
+
+toc: true
+toc-title: Page Items
+toc-location: right
+
+execute:
+  echo: true
+  message: true
+  warning: true
+  freeze: auto
+
+engine: knitr
+
+author:
+  - name: "Alex Edwards"
+    url: https://sph.emory.edu/profile/faculty/alex-edwards
+  - name: "Zane Billings"
+    url: https://wzbillings.com/
+
+license: "CC BY-NC"
+
+format:
+  html:
+    theme:
+      light: [cosmo, format/_fonts.scss, format/_light.scss, format/_callouts.scss]
+      dark: [cosmo, format/_fonts.scss, format/_dark.scss, format/_callouts.scss]
+    grid:
+      sidebar-width: 280px
+      body-width: 1000px
+      margin-width: 220px
+      gutter-width: 1rem
+    code-copy: true
+    code-fold: show
+    code-overflow: wrap
+    code-link: true
+    code-tools: true
+    code-line-numbers: true

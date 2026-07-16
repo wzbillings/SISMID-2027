@@ -1,0 +1,16 @@
+---
+title: "Resources"
+bibliography: references.bib
+---
+
+This page will collect learner-facing references after the course scope and
+package stack are finalized.
+
+## Starter categories
+
+- Regression workflow and reporting.
+- Generalized linear models and marginal effects.
+- Correlated outcomes, GEE, and mixed models.
+- Survival, recurrent-event, competing-risk, and multistate models.
+- Infectious-disease surveillance and spatial regression.
+- Reproducible analysis in R and Quarto.

@@ -1,0 +1,39 @@
+---
+title: "Troubleshooting"
+---
+
+## Project paths
+
+Open `SISMID-2027.Rproj` before rendering lessons. Most path problems come from
+working in a folder other than the project root.
+
+```r
+getwd()
+here::here()
+```
+
+## Package installation
+
+If a package does not load:
+
+```r
+install.packages("package_name")
+```
+
+Restart R after installing packages that include compiled code.
+
+## Quarto rendering
+
+From the project root:
+
+```sh
+quarto render
+```
+
+If rendering fails, read the first error message above the traceback. It usually
+names the missing package, missing file, or broken code chunk.
+
+## Governed data
+
+Do not move governed data into the repository to fix a path problem. Use a local
+environment variable or another approved local path strategy instead.
